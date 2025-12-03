@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device‑width, initial‑scale=1"/>
+  <title>Simple ASCII Banner Generator</title>
+  <style>
+    body { background: #000; color: #0f0; font-family: monospace; padding: 20px; }
+    select, input, button { margin: 5px; }
+    pre { background: #111; padding: 15px; white-space: pre; overflow‑x: auto; }
+  </style>
+</head>
+<body>
+  <h1>ASCII Banner Generator</h1>
+  <input id="textIn" placeholder="Type text here" style="width:80%" /><br/>
+  <select id="fontSelect"></select>
+  <button id="generate">Generate</button>
+  <button id="copy">Copy</button>
+  <button id="download">Download .txt</button>
+  <pre id="output"></pre>
+
+  <script src="https://unpkg.com/figlet@1.9.2/umd/figlet.min.js"></script>
+  <script>
+    const textIn = document.getElementById('textIn');
+    const fontSelect = document.getElementById('fontSelect');
+    const output = document.getElementById('output');
+
+    // Load available fonts (figlet.js has a built‑in font list)
+    figlet.defaults({ fontPath: 'https://npmcdn.com/figlet/fonts/' });
+    figlet.fonts((err, fonts) => {
+      if (err) return console.error(err);
+      fonts.forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = f;
+        fontSelect.appendChild(opt);
+      });
+    });
+
+    function generate() {
+      const txt = textIn.value || '';
+      const font = fontSelect.value || 'Standard';
+      figlet.text(txt, { font }, (err, data) => {
+        if (err) {
+          output.textContent = 'Error generating ASCII';
+          return;
+        }
+        output.textContent = data;
+      });
+    }
+
+    document.getElementById('generate').addEventListener('click', generate);
+    textIn.addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
+
+    document.getElementById('copy').addEventListener('click', () => {
+      navigator.clipboard.writeText(output.textContent).then(() => alert('Copied!'));
+    });
+
+    document.getElementById('download').addEventListener('click', () => {
+      const blob = new Blob([output.textContent], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ascii-banner.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
